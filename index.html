@@ -1,13 +1,147 @@
-# AI Governance Readiness Checklist
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Governance Readiness Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Merriweather:wght@700;900&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --violet:#7c3aed; --violet-deep:#5b21b6; --bg:#faf9fc; --card:#ffffff;
+    --ink:#211d2e; --muted:#6f6a80; --line:#e6e2f0;
+    --amber:#b45309; --green:#15803d; --red:#b91c1c;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{background:var(--bg); color:var(--ink); font-family:'Inter',system-ui,sans-serif; font-size:15.5px; line-height:1.55;}
+  .wrap{max-width:820px; margin:0 auto; padding:48px 24px 96px;}
+  .kicker{font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--violet);}
+  h1{font-family:'Merriweather',Georgia,serif; font-weight:900; font-size:clamp(30px,5.5vw,44px); line-height:1.12; margin:10px 0 12px;}
+  .sub{color:var(--muted); max-width:62ch;}
+  .scorebar{position:sticky; top:0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin:30px 0; display:flex; align-items:center; gap:18px; box-shadow:0 4px 18px rgba(124,58,237,.07); z-index:5; flex-wrap:wrap;}
+  .scorenum{font-family:'Merriweather',Georgia,serif; font-weight:900; font-size:34px; color:var(--violet-deep); min-width:96px;}
+  .track{flex:1; height:10px; background:var(--line); border-radius:6px; overflow:hidden; min-width:140px;}
+  .fill{height:100%; background:linear-gradient(90deg,var(--violet),var(--violet-deep)); width:0%; transition:width .3s;}
+  .verdict{font-weight:600;}
+  section{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px 24px; margin-bottom:16px;}
+  h2{font-family:'Merriweather',Georgia,serif; font-weight:700; font-size:19px; margin-bottom:4px;}
+  .domain-why{color:var(--muted); font-size:14px; margin-bottom:14px;}
+  label.item{display:flex; gap:12px; padding:9px 10px; border-radius:8px; cursor:pointer; align-items:flex-start;}
+  label.item:hover{background:var(--bg);}
+  input[type=checkbox]{width:18px; height:18px; margin-top:2px; accent-color:var(--violet); flex-shrink:0; cursor:pointer;}
+  .toolbar{display:flex; gap:12px; margin-top:26px; flex-wrap:wrap;}
+  .toolbar button{border:1.5px solid var(--violet-deep); background:transparent; color:var(--violet-deep); border-radius:8px; padding:10px 18px; font-family:'Inter',sans-serif; font-weight:600; font-size:14px; cursor:pointer;}
+  .toolbar button.primary{background:var(--violet-deep); color:#fff;}
+  .toolbar button:hover{opacity:.88;}
+  .footnote{margin-top:42px; padding-top:16px; border-top:1px solid var(--line); color:var(--muted); font-size:13.5px;}
+  @media print{.toolbar,.scorebar{position:static; box-shadow:none;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="kicker">For boards, GCs and risk leaders</span>
+  <h1>AI Governance Readiness Checklist</h1>
+  <p class="sub">Twenty-eight controls across seven domains. Tick what your organisation can evidence today, not what is planned, drafted, or "in flight". The score only means something if you are honest.</p>
 
-Twenty-eight controls across seven domains: accountability, policy, inventory, vendor risk, data protection, human oversight, and incident response. Tick what your organisation can evidence today — not what is planned, drafted, or "in flight".
+  <div class="scorebar">
+    <div class="scorenum" id="score">0%</div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="verdict" id="verdict">No controls evidenced yet.</div>
+  </div>
 
-Produces a readiness score with an honest verdict, and a copy-paste report for board or risk-committee papers.
+  <div id="domains"></div>
 
-**The premise:** capability without governance is exposure. This checklist tests whether accountability exists, not whether enthusiasm does.
+  <div class="toolbar">
+    <button class="primary" onclick="copyReport()">Copy readiness report</button>
+    <button onclick="window.print()">Print / save as PDF</button>
+    <button onclick="resetAll()">Reset</button>
+  </div>
 
-## Run it
+  <p class="footnote">Built by Jean Gan · Capability without governance is exposure. This checklist tests whether accountability exists, not whether enthusiasm does.</p>
+</div>
 
-Open `index.html` in any browser, or enable GitHub Pages on this repository (Settings → Pages → deploy from `main`) to host it live. No build step, no dependencies, ticks are stored locally in the user's browser only.
+<script>
+const DOMAINS = [
+  { name:"Accountability and ownership", why:"If no named person owns AI risk, nobody does.", items:[
+    "A named senior executive is accountable for AI risk, in writing",
+    "AI risk appears as a standing item in board or risk-committee papers",
+    "Decision rights are defined: who can approve, pause, or retire an AI use case",
+    "Accountability survives reorganisations — ownership is by role, not by personality"]},
+  { name:"Policy and acceptable use", why:"A policy nobody can find governs nothing.", items:[
+    "An AI acceptable-use policy exists, is current, and staff can locate it in under a minute",
+    "Prohibited uses are explicit, with examples relevant to your business",
+    "The policy covers shadow AI: personal accounts, browser tools, unapproved plugins",
+    "Policy breaches have a defined consequence and a defined reporting route"]},
+  { name:"Inventory and use-case visibility", why:"You cannot govern what you have not counted.", items:[
+    "A live register of AI systems and use cases exists, including embedded AI in SaaS",
+    "Each use case records its purpose, data touched, and risk classification",
+    "New AI use cases must pass an intake gate before deployment",
+    "The register has been reviewed in the last quarter"]},
+  { name:"Vendor and procurement risk", why:"Your vendor's model is your risk surface.", items:[
+    "AI-specific questions are embedded in procurement and vendor due diligence",
+    "Contracts address training-data use, confidentiality, and model-change notice",
+    "Vendor AI incidents are contractually reportable to you within a defined window",
+    "You know which of your vendors added AI features without telling you"]},
+  { name:"Data protection and confidentiality", why:"The fastest route to an AI incident is a paste box.", items:[
+    "Rules for what data may enter which AI tools are explicit and tiered by sensitivity",
+    "Client-confidential and personal data flows into AI tools are mapped",
+    "Cross-border transfer implications of AI tools have been assessed for your jurisdictions",
+    "Retention and deletion behaviour of AI vendors has been verified, not assumed"]},
+  { name:"Human oversight and competence", why:"Review by someone who cannot catch the error is not review.", items:[
+    "High-stakes AI outputs require human review by someone competent to disagree",
+    "Reviewers are trained on known failure modes: hallucination, sycophancy, stale data",
+    "Staff using AI for substantive work have role-appropriate training, evidenced",
+    "There is a defined route to challenge or override an AI-assisted decision"]},
+  { name:"Monitoring and incident response", why:"The plan you write during the incident is not a plan.", items:[
+    "AI incidents are defined and included in the incident-response playbook",
+    "Someone is monitoring deployed AI use cases for drift and misuse, and can show logs",
+    "An AI incident has been rehearsed, tabletop or live, in the last 12 months",
+    "Lessons from incidents and near-misses feed back into policy and training"]}
+];
 
-Built by [Jean Gan](https://github.com/JGKC-letsgo).
+let checked = load();
+function load(){ try{ return JSON.parse(localStorage.getItem("govChecklist")||"{}"); }catch(e){ return {}; } }
+function save(){ localStorage.setItem("govChecklist", JSON.stringify(checked)); }
+
+function render(){
+  const root = document.getElementById("domains");
+  root.innerHTML = DOMAINS.map((d,di)=>`
+    <section>
+      <h2>${d.name}</h2>
+      <p class="domain-why">${d.why}</p>
+      ${d.items.map((it,ii)=>{
+        const id = di+"-"+ii;
+        return `<label class="item"><input type="checkbox" ${checked[id]?"checked":""} onchange="toggle('${id}',this)"><span>${it}</span></label>`;
+      }).join("")}
+    </section>`).join("");
+  updateScore();
+}
+function toggle(id, el){ checked[id]=el.checked; if(!el.checked) delete checked[id]; save(); updateScore(); }
+function updateScore(){
+  const total = DOMAINS.reduce((n,d)=>n+d.items.length,0);
+  const done = Object.keys(checked).length;
+  const pct = Math.round(done/total*100);
+  document.getElementById("score").textContent = pct+"%";
+  document.getElementById("fill").style.width = pct+"%";
+  const v = document.getElementById("verdict");
+  if(done===0){ v.textContent="No controls evidenced yet."; v.style.color="var(--muted)"; }
+  else if(pct<40){ v.textContent="Exposed — governance is aspirational, not operational."; v.style.color="var(--red)"; }
+  else if(pct<70){ v.textContent="Developing — foundations exist, accountability gaps remain."; v.style.color="var(--amber)"; }
+  else if(pct<90){ v.textContent="Maturing — credible governance; pressure-test the weak domains."; v.style.color="var(--green)"; }
+  else { v.textContent="Audit-ready — now verify the evidence behind every tick."; v.style.color="var(--green)"; }
+}
+function copyReport(){
+  const total = DOMAINS.reduce((n,d)=>n+d.items.length,0);
+  let out = "AI GOVERNANCE READINESS — "+new Date().toISOString().slice(0,10)+"\nScore: "+Object.keys(checked).length+" / "+total+"\n\n";
+  DOMAINS.forEach((d,di)=>{
+    out += d.name.toUpperCase()+"\n";
+    d.items.forEach((it,ii)=>{ out += (checked[di+"-"+ii]?"[x] ":"[ ] ")+it+"\n"; });
+    out += "\n";
+  });
+  navigator.clipboard.writeText(out).then(()=>alert("Readiness report copied to clipboard."));
+}
+function resetAll(){ if(confirm("Clear all ticks?")){ checked={}; save(); render(); } }
+render();
+</script>
+</body>
+</html>
